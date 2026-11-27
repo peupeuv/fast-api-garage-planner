@@ -1,3 +1,6 @@
+from collections.abc import Awaitable, Callable
+from typing import Any
+
 import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
@@ -30,10 +33,11 @@ async def client():
 
 
 @pytest.fixture
-async def make_garage(client: AsyncClient):
-    async def _make_garage(name: str, city: str) -> dict:
+async def make_garage(client: AsyncClient) -> Callable[[str, str], Awaitable[dict[str, Any]]]:
+    async def _make_garage(name: str, city: str) -> dict[str, Any]:
         resp = await client.post("/garages", json={"name": name, "city": city})
         assert resp.status_code == 201
-        return resp.json()
+        data: dict[str, Any] = resp.json()
+        return data
 
     return _make_garage
