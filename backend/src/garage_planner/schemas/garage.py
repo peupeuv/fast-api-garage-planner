@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class GarageBase(BaseModel):
@@ -14,10 +14,18 @@ class GarageCreate(GarageBase):
     pass
 
 
-class GarageUpdate(GarageBase):
+class GarageUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     name: str | None = Field(default=None, min_length=1, max_length=120)
     city: str | None = Field(default=None, min_length=1, max_length=80)
     address: str | None = Field(default=None, max_length=255)
+
+    @field_validator("name", "city")
+    @classmethod
+    def reject_null(cls, v: str | None) -> str:
+        if v is None:
+            raise ValueError("cannot be null")
+        return v.strip()
 
 
 class GarageRead(GarageBase):

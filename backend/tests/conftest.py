@@ -28,16 +28,12 @@ async def client():
     app.dependency_overrides.clear()
     await engine.dispose()
 
+
 @pytest.fixture
 async def make_garage(client: AsyncClient):
-    async def _make_garage(
-        name: str,
-        city: str
-    ) -> dict:
-        resp = await client.post(
-            "/garages",
-            json={"name": name, "city": city}
-            )
+    async def _make_garage(name: str, city: str) -> dict:
+        resp = await client.post("/garages", json={"name": name, "city": city})
         assert resp.status_code == 201
         return resp.json()
+
     return _make_garage

@@ -1,15 +1,16 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select, update, delete
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from garage_planner.db.session import get_session
 from garage_planner.models import Garage
-from garage_planner.schemas.garage import GarageCreate, GarageRead, GarageUpdate    
+from garage_planner.schemas.garage import GarageCreate, GarageRead, GarageUpdate
 
 router = APIRouter(prefix="/garages", tags=["garages"])
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
+
 
 async def get_garage_or_404(
     garage_id: int,
@@ -19,6 +20,7 @@ async def get_garage_or_404(
     if garage is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Garage not found")
     return garage
+
 
 @router.post("", response_model=GarageRead, status_code=status.HTTP_201_CREATED)
 async def create_garage(payload: GarageCreate, session: SessionDep) -> Garage:
@@ -40,7 +42,7 @@ async def list_garages(
     if city is not None:
         stmt = stmt.where(Garage.city == city)
     stmt = stmt.limit(limit).offset(offset)
-    return (await session.scalars(stmt)).all()
+    return list(await session.scalars(stmt))
 
 
 @router.get("/{garage_id}", response_model=GarageRead)
@@ -48,7 +50,7 @@ async def get_garage(
     garage: Annotated[Garage, Depends(get_garage_or_404)],
 ) -> Garage:
     return garage
-    
+
 
 @router.patch("/{garage_id}", response_model=GarageRead, status_code=status.HTTP_200_OK)
 async def update_garage(
@@ -62,6 +64,7 @@ async def update_garage(
     session.add(garage)
     await session.commit()
     return garage
+
 
 @router.delete("/{garage_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_garage(

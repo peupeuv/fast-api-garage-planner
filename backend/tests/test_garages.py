@@ -1,4 +1,6 @@
 import pytest
+
+
 async def test_create_and_get_garage(client, make_garage):
     garage = await make_garage("Garage Atlas", "Alger")
     resp = await client.get(f"/garages/{garage['id']}")
@@ -10,15 +12,20 @@ async def test_get_unknown_garage_returns_404(client):
     resp = await client.get("/garages/999")
     assert resp.status_code == 404
 
-@pytest.mark.parametrize("payload", [
-    {"name": "", "city": "Alger"},
-    {"name": "x" * 121, "city": "Alger"},
-    {"name": "Garage Atlas", "city": ""},
-    {"foo": "bar"},
-])
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"name": "", "city": "Alger"},
+        {"name": "x" * 121, "city": "Alger"},
+        {"name": "Garage Atlas", "city": ""},
+        {"foo": "bar"},
+    ],
+)
 async def test_create_garage_rejects_invalid_payload(client, payload):
     resp = await client.post("/garages", json=payload)
     assert resp.status_code == 422
+
 
 async def test_list_garages_paginates_and_filters_by_city(client, make_garage):
     for name, city in (
@@ -71,6 +78,7 @@ async def test_update_garage_rejects_invalid_payload(client, make_garage, payloa
     garage = await make_garage("Garage Atlas", "Alger")
     resp = await client.patch(f"/garages/{garage['id']}", json=payload)
     assert resp.status_code == 422
+
 
 async def test_delete_garage(client, make_garage):
     garage = await make_garage("Garage Atlas", "Alger")
